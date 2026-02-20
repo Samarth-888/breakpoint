@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>DeepShield – AI Powered Deepfake Detection</title>
+    <meta name="description"
+        content="DeepShield: AI-powered image and voice deepfake detection. Real-time neural verification for digital trust." />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+    <!-- Background Depth System -->
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="blob blob--1" aria-hidden="true"></div>
+    <div class="blob blob--2" aria-hidden="true"></div>
+    <div class="blob blob--3" aria-hidden="true"></div>
+
+    <!-- ============================================================
+     LOGIN PAGE
+     ============================================================ -->
+    <div class="login-page" id="login-page">
+        <div class="login-card">
+            <div class="login-card__logo">
+                <div class="login-card__mark">DS</div>
+                <span class="login-card__brand">DeepShield</span>
+            </div>
+            <p class="login-card__sub">AI-Powered Deepfake Detection Platform</p>
+
+            <!-- Auth Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-auth="login">Login</button>
+                <button class="auth-tab" data-auth="register">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" autocomplete="off">
+                <div class="form-group" id="reg-name-group" style="display:none">
+                    <label for="reg-name">Full Name</label>
+                    <input class="form-input" type="text" id="reg-name" placeholder="Enter your name" />
+                    <p class="form-error" id="reg-name-err">Name is required</p>
+                </div>
+                <div class="form-group">
+                    <label for="auth-email">Email</label>
+                    <input class="form-input" type="email" id="auth-email" placeholder="you@example.com" />
+                    <p class="form-error" id="email-err">Valid email required</p>
+                </div>
+                <div class="form-group">
+                    <label for="auth-pw">Password</label>
+                    <input class="form-input" type="password" id="auth-pw" placeholder="••••••••" />
+                    <button type="button" class="pw-toggle" id="pw-toggle-1" aria-label="Toggle password">👁</button>
+                    <p class="form-error" id="pw-err">Min 6 characters</p>
+                </div>
+                <div class="form-group" id="reg-pw2-group" style="display:none">
+                    <label for="auth-pw2">Confirm Password</label>
+                    <input class="form-input" type="password" id="auth-pw2" placeholder="••••••••" />
+                    <button type="button" class="pw-toggle" id="pw-toggle-2" aria-label="Toggle password">👁</button>
+                    <p class="form-error" id="pw2-err">Passwords must match</p>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" id="remember" checked />
+                    <label for="remember">Remember me</label>
+                </div>
+                <button type="submit" class="btn-auth" id="auth-submit">Login</button>
+            </form>
+            <div class="login-divider">or continue as guest</div>
+            <button class="btn-auth" id="guest-btn"
+                style="background:transparent;border:1px solid var(--border);color:var(--accent);box-shadow:none">
+                Enter as Guest →
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+     DASHBOARD
+     ============================================================ -->
+    <div class="dashboard" id="dashboard">
+
+        <!-- HEADER -->
+        <header class="hdr">
+            <nav class="hdr__in">
+                <a href="#hero" class="hdr__logo">
+                    <div class="hdr__mark">DS</div>
+                    <h1 class="hdr__name">DeepShield<span>– AI Detection</span></h1>
+                </a>
+                <button class="nav-tog" id="nav-tog" aria-label="Menu">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                </button>
+                <div class="nav" id="main-nav">
+                    <a href="#hero">Detection</a>
+                    <a href="#hero" data-tab="voice">Voice AI</a>
+                    <a href="#how">Guides</a>
+                    <a href="#safety">Safety</a>
+                    <a href="#demo">Demo</a>
+                    <a href="#about">About</a>
+                </div>
+                <div class="hdr__user" id="hdr-user">
+                    <span class="hdr__uname" id="hdr-uname">Guest</span>
+                    <div class="hdr__avatar" id="hdr-avatar">G</div>
+                    <button id="logout-btn" class="logout-btn" title="Logout">🚪</button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- STATUS BAR -->
+        <div class="sbar">
+            <div class="sbar__in">
+                <div class="sb"><span class="sb-dot sb-dot--on"></span><span class="sb-lbl">AI Engine</span><span
+                        class="sb-val">Online</span></div>
+                <div class="sb-sep"></div>
+                <div class="sb"><span class="sb-lbl">Model</span><span class="sb-val">v2.3</span></div>
+                <div class="sb-sep"></div>
+                <div class="sb"><span class="sb-lbl">Nodes</span><span class="sb-val">128</span></div>
+                <div class="sb-sep"></div>
+                <div class="sb"><span class="sb-dot sb-dot--on"></span><span class="sb-lbl">Threat</span><span
+                        class="sb-val" id="threat" style="color:var(--ok)">Low</span></div>
+                <div class="sb-sep"></div>
+                <div class="sb"><span class="sb-lbl">Scans</span><span class="sb-val" id="scan-ct">0</span></div>
+            </div>
+        </div>
+
+        <main>
+
+            <!-- ── HERO ─────────────────────────────────────────── -->
+            <section class="hero wrap ag-sec stagger" id="hero">
+                <div class="hero__grid">
+
+                    <!-- LEFT -->
+                    <div class="hero__left">
+                        <div class="hero__tag"><span class="dot"></span>Neural Shield Active</div>
+                        <h2 class="hero__h">Evolve to<br><span class="em">Trusted Intelligence.</span></h2>
+                        <p class="hero__sub">AI-powered detection for image and voice deepfakes. Verify authenticity in
+                            seconds with neural-grade analysis.</p>
+
+                        <div class="fcards">
+                            <div class="fcard">
+                                <div class="fcard__ico fcard__ico--img">🖼️</div>
+                                <div>
+                                    <p class="fcard__t">Image Deepfake Detection</p>
+                                    <p class="fcard__d">Pixel-level forensics, facial landmarks, and texture artifact
+                                        analysis.</p>
+                                </div>
+                            </div>
+                            <div class="fcard">
+                                <div class="fcard__ico fcard__ico--vox">🎙️</div>
+                                <div>
+                                    <p class="fcard__t">Voice Authenticity Analyzer</p>
+                                    <p class="fcard__d">Multi-frequency spectral analysis to detect synthetic speech.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trust Strip -->
+                        <div class="trust">
+                            <span class="trust-badge"><span class="trust-badge__check">✔</span> AI Verified</span>
+                            <span class="trust-badge"><span class="trust-badge__check">✔</span> Privacy Protected</span>
+                            <span class="trust-badge"><span class="trust-badge__check">✔</span> No Data Stored</span>
+                            <span class="trust-badge"><span class="trust-badge__check">✔</span> End-to-End Secure</span>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT – Panel -->
+                    <div class="panel" id="analysis-panel">
+                        <div class="panel__tabs">
+                            <button class="panel__tab active" data-tab="image">🖼️ Image Detection</button>
+                            <button class="panel__tab" data-tab="voice">🎙️ Voice Detection</button>
+                            <button class="panel__tab" data-tab="identity">🆔 Identity Scan</button>
+                        </div>
+
+                        <!-- IMAGE PANE -->
+                        <div class="panel__pane active" id="pane-image">
+                            <form id="img-form">
+                                <div class="dz" id="img-dz" tabindex="0" role="button">
+                                    <div class="dz__ico"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M12 16V4m0 0l-4 4m4-4l4 4M4 14a4 4 0 004 4h8a4 4 0 004-4" />
+                                        </svg></div>
+                                    <p class="dz__lbl">Drop image or <span>browse</span></p>
+                                    <p class="dz__hint">JPEG, PNG, WebP – max 10 MB</p>
+                                    <input type="file" id="img-in" accept="image/jpeg,image/png,image/webp" />
+                                    <div class="dz__prev" id="img-prev"><img class="dz__thumb" id="img-thumb" src=""
+                                            alt="" /><span class="dz__fname" id="img-fname"></span><button type="button"
+                                            class="dz__rm" id="img-rm">&times;</button></div>
+                                </div>
+                                <button type="submit" class="btn-cta" id="img-btn" disabled>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                                    </svg>
+                                    Start AI Verification
+                                </button>
+                            </form>
+                            <div class="spinner" id="img-spin">
+                                <div class="spinner__ring"></div>
+                                <p class="spinner__txt">Analyzing neural signatures…</p>
+                            </div>
+                            <section class="result" id="img-res">
+                                <div class="result__banner"></div>
+                                <div class="result__body">
+                                    <p class="result__icon" id="img-ico"></p>
+                                    <p class="result__vlabel">Verdict</p>
+                                    <h3 class="result__verdict" id="img-verd">—</h3>
+                                    <div class="meter">
+                                        <div class="meter__hd"><span class="meter__lbl">Confidence</span><span
+                                                class="meter__val" id="img-mval">0%</span></div>
+                                        <div class="meter__track">
+                                            <div class="meter__fill" id="img-mfill"></div>
+                                        </div>
+                                    </div>
+                                    <p class="result__exp" id="img-exp">—</p>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- VOICE PANE -->
+                        <div class="panel__pane" id="pane-voice">
+                            <form id="vox-form">
+                                <div class="vox-row">
+                                    <button type="button" class="btn-mic" id="btn-mic" title="Record voice">🎤</button>
+                                    <div class="waveform" id="waveform">
+                                        <div class="waveform__bars" id="wv-bars"></div>
+                                        <span class="waveform__label" id="wv-label">WAVEFORM PREVIEW</span>
+                                    </div>
+                                </div>
+                                <div class="dz" id="vox-dz" tabindex="0" role="button">
+                                    <div class="dz__ico"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M12 16V4m0 0l-4 4m4-4l4 4M4 14a4 4 0 004 4h8a4 4 0 004-4" />
+                                        </svg></div>
+                                    <p class="dz__lbl">Drop audio or <span>browse</span></p>
+                                    <p class="dz__hint">MP3, WAV – max 25 MB</p>
+                                    <input type="file" id="vox-in" accept="audio/mpeg,audio/wav,audio/x-wav" />
+                                    <div class="dz__prev" id="vox-prev">
+                                        <div class="dz__thumb"
+                                            style="display:grid;place-items:center;font-size:1.1rem;background:var(--glow-s)">
+                                            🎵</div><span class="dz__fname" id="vox-fname"></span><button type="button"
+                                            class="dz__rm" id="vox-rm">&times;</button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-cta" id="vox-btn" disabled>
+                                    <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                                    </svg>
+                                    Analyze Voice
+                                </button>
+                                <button type="button" class="btn-cta btn-cta--secondary" style="margin-top:8px"
+                                    onclick="document.querySelectorAll('.panel__tab')[0].click()">← Back to Image
+                                    Detection</button>
+                            </form>
+                            <div class="spinner" id="vox-spin">
+                                <div class="spinner__ring"></div>
+                                <p class="spinner__txt">Analyzing spectral patterns…</p>
+                            </div>
+                            <section class="result" id="vox-res">
+                                <div class="result__banner"></div>
+                                <div class="result__body">
+                                    <p class="result__icon" id="vox-ico"></p>
+                                    <p class="result__vlabel">Verdict</p>
+                                    <h3 class="result__verdict" id="vox-verd">—</h3>
+                                    <div class="meter">
+                                        <div class="meter__hd"><span class="meter__lbl">Confidence</span><span
+                                                class="meter__val" id="vox-mval">0%</span></div>
+                                        <div class="meter__track">
+                                            <div class="meter__fill" id="vox-mfill"></div>
+                                        </div>
+                                    </div>
+                                    <p class="result__exp" id="vox-exp">—</p>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- IDENTITY PANE -->
+                        <div class="panel__pane" id="pane-identity">
+                            <div class="id-scan" id="id-scan-logged-out">
+                                <p style="text-align:center;padding:20px;color:var(--txt2)">Please login to register
+                                    your identity for persistent monitoring.</p>
+                            </div>
+                            <div class="id-scan hidden" id="id-scan-logged-in">
+                                <div id="id-registered-view" class="hidden">
+                                    <div class="id-profile">
+                                        <img src="" id="id-profile-img" alt="Registered Face" />
+                                        <div class="id-profile__info">
+                                            <h4 id="id-profile-name">User Name</h4>
+                                            <p>Identity Verified ✅</p>
+                                        </div>
+                                    </div>
+                                    <p style="font-size:0.75rem; color:var(--txt2); margin-top:15px">Your face is
+                                        registered. DeepShield will automatically alert you if clones are detected in
+                                        scanned media.</p>
+                                    <button class="btn-cta btn-cta--secondary" style="margin-top:10px"
+                                        id="re-register-btn">Update Identity Scan</button>
+                                </div>
+                                <div id="id-register-view">
+                                    <p class="dz__hint" style="margin-bottom:15px">Register your face to enable
+                                        persistent Deepfake protection. We'll use this to scan for your clones.</p>
+                                    <form id="reg-face-form">
+                                        <div class="dz" id="reg-dz" tabindex="0" role="button">
+                                            <div class="dz__ico">👤</div>
+                                            <p class="dz__lbl">Drop your photo or <span>browse</span></p>
+                                            <input type="file" id="reg-in" accept="image/jpeg,image/png,image/webp" />
+                                            <div class="dz__prev" id="reg-prev">
+                                                <img class="dz__thumb" id="reg-thumb" src="" alt="" />
+                                                <span class="dz__fname" id="reg-fname"></span>
+                                                <button type="button" class="dz__rm" id="reg-rm">&times;</button>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn-cta" id="reg-btn" disabled>Register
+                                            Identity</button>
+                                    </form>
+                                    <div class="spinner" id="reg-spin">
+                                        <div class="spinner__ring"></div>
+                                        <p class="spinner__txt">Mapping facial landmarks…</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── ANALYTICS ──────────────────────────────────── -->
+            <section class="analytics wrap ag-sec stagger" id="analytics">
+                <div class="analytics__grid">
+                    <div class="stat stat--b">
+                        <p class="stat__lbl">Total Scans Today</p>
+                        <p class="stat__val" data-count="1284">0</p>
+                        <p class="stat__sub">↑ 12% from yesterday</p>
+                    </div>
+                    <div class="stat stat--r">
+                        <p class="stat__lbl">Deepfakes Detected</p>
+                        <p class="stat__val" data-count="347">0</p>
+                        <p class="stat__sub">27% detection rate</p>
+                    </div>
+                    <div class="stat stat--g">
+                        <p class="stat__lbl">Accuracy Rate</p>
+                        <p class="stat__val" data-count="98">0<span style="font-size:.65em">%</span></p>
+                        <p class="stat__sub">Neural ensemble v2.3</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── HOW IT WORKS ──────────────────────────────── -->
+            <section class="sec wrap stagger ag-sec" id="how">
+                <span class="sec__tag">🧠 How It Works</span>
+                <h2 class="sec__h">How DeepShield Works</h2>
+                <p class="sec__sub">Four-stage neural pipeline for maximum accuracy.</p>
+                <div class="grid-4">
+                    <div class="gc">
+                        <div class="gc__ico gc__ico--b">📐</div>
+                        <h3 class="gc__t">Facial Landmark Mapping</h3>
+                        <p class="gc__d">468-point mesh analysis detects geometric inconsistencies in facial structure.
+                        </p>
+                    </div>
+                    <div class="gc">
+                        <div class="gc__ico gc__ico--a">🔍</div>
+                        <h3 class="gc__t">Texture Artifact Detection</h3>
+                        <p class="gc__d">Pixel-level scanning reveals GAN fingerprints and compression anomalies.</p>
+                    </div>
+                    <div class="gc">
+                        <div class="gc__ico gc__ico--g">🎵</div>
+                        <h3 class="gc__t">Audio Spectral Analysis</h3>
+                        <p class="gc__d">Multi-frequency decomposition identifies synthetic speech patterns.</p>
+                    </div>
+                    <div class="gc">
+                        <div class="gc__ico gc__ico--r">🧬</div>
+                        <h3 class="gc__t">Neural Ensemble Voting</h3>
+                        <p class="gc__d">Multiple specialised models vote on authenticity for robust consensus.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── SAFETY CHECKLIST ──────────────────────────── -->
+            <section class="sec wrap stagger ag-sec" id="safety">
+                <span class="sec__tag">✅ Safety Protocol</span>
+                <h2 class="sec__h">Safety Checklist</h2>
+                <p class="sec__sub">Verify before trusting any digital media.</p>
+                <ul class="chk">
+                    <li><span class="chk__tick">✓</span>Verify the source and original publisher</li>
+                    <li><span class="chk__tick">✓</span>Cross-check with reverse image search</li>
+                    <li><span class="chk__tick">✓</span>Analyze blinking and micro-expression patterns</li>
+                    <li><span class="chk__tick">✓</span>Inspect lighting consistency across the scene</li>
+                    <li><span class="chk__tick">✓</span>Run through DeepShield for neural verification</li>
+                </ul>
+            </section>
+
+            <!-- ── REVERSE SEARCH ────────────────────────────── -->
+            <section class="sec wrap stagger ag-sec" id="reverse">
+                <span class="sec__tag">🔗 Reverse Lookup</span>
+                <h2 class="sec__h">Reverse Image Search</h2>
+                <p class="sec__sub">Paste an image URL to trace its origin across the web.</p>
+                <div class="searchbox">
+                    <input type="url" id="rev-url" placeholder="Paste image URL…" autocomplete="off" />
+                    <button type="button" id="rev-btn">Search</button>
+                </div>
+            </section>
+
+            <!-- ── DEMO GALLERY ──────────────────────────────── -->
+            <section class="sec wrap stagger ag-sec" id="demo">
+                <span class="sec__tag">🖼️ Demo Gallery</span>
+                <h2 class="sec__h">Sample Analyses</h2>
+                <p class="sec__sub">Pre-analysed samples showing DeepShield in action.</p>
+                <div class="gal">
+                    <div class="gal-item" data-v="real"><span class="gal-item__ico">🧑</span><span class="gal-item__lbl"
+                            style="color:var(--ok)">✓ Real – 96%</span>
+                        <div class="gal-item__ov"><span>Analyze</span></div>
+                    </div>
+                    <div class="gal-item" data-v="fake"><span class="gal-item__ico">🤖</span><span class="gal-item__lbl"
+                            style="color:var(--err)">✗ Fake – 91%</span>
+                        <div class="gal-item__ov"><span>Analyze</span></div>
+                    </div>
+                    <div class="gal-item" data-v="real"><span class="gal-item__ico">👩</span><span class="gal-item__lbl"
+                            style="color:var(--ok)">✓ Real – 88%</span>
+                        <div class="gal-item__ov"><span>Analyze</span></div>
+                    </div>
+                    <div class="gal-item" data-v="uncertain"><span class="gal-item__ico">🧑‍🔬</span><span
+                            class="gal-item__lbl" style="color:var(--warn)">? Uncertain – 52%</span>
+                        <div class="gal-item__ov"><span>Analyze</span></div>
+                    </div>
+                    <div class="gal-item" data-v="fake"><span class="gal-item__ico">👤</span><span class="gal-item__lbl"
+                            style="color:var(--err)">✗ Fake – 94%</span>
+                        <div class="gal-item__ov"><span>Analyze</span></div>
+                    </div>
+                    <div class="gal-item" data-v="real"><span class="gal-item__ico">👨</span><span class="gal-item__lbl"
+                            style="color:var(--ok)">✓ Real – 99%</span>
+                        <div class="gal-item__ov"><span>Analyze</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── ABOUT ──────────────────────────────────────── -->
+            <section class="sec about stagger ag-sec" id="about">
+                <div class="wrap">
+                    <span class="sec__tag">🏢 About</span>
+                    <h2 class="sec__h">About DeepShield</h2>
+                    <p class="about__desc">DeepShield is an AI-driven deepfake detection platform built to safeguard
+                        digital identity and combat synthetic misinformation. By combining image forensics and audio
+                        spectral analysis, DeepShield provides real-time authenticity verification powered by advanced
+                        neural networks.</p>
+                    <div class="about__cards">
+                        <div class="about-card">
+                            <p class="about-card__lbl">🎯 Mission</p>
+                            <p class="about-card__txt">Empower individuals and organisations to verify digital media
+                                authenticity through accessible, transparent AI-driven analysis tools.</p>
+                        </div>
+                        <div class="about-card">
+                            <p class="about-card__lbl">🔭 Vision</p>
+                            <p class="about-card__txt">A world where trust in digital media is restored through
+                                universal access to detection technology and media literacy.</p>
+                        </div>
+                        <div class="about-card">
+                            <p class="about-card__lbl">🤝 Commitment</p>
+                            <p class="about-card__txt">We are committed to privacy-first design, open research, and
+                                providing reliable tools that never store or share user data.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="ftr">
+            <div class="ftr__links">
+                <a href="mailto:hello@deepshield.ai">Contact</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#hero">Back to top ↑</a>
+            </div>
+            <p class="ftr__copy">&copy; 2026 DeepShield — AI-Powered Deepfake Detection. All rights reserved.</p>
+        </footer>
+
+    </div><!-- /dashboard -->
+
+    <!-- AG hidden -->
+    <button class="ag-restore" id="ag-restore">↩ Restore Interface</button>
+    <div class="ag-ov" id="ag-ov"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+HF_API_TOKEN=your_hugging_face_token_here
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+python-multipart
+PyJWT
+requests
+python-dotenv
+opencv-python-headless
+numpy
+resemblyzer
+gunicorn
+psycopg2-binary
